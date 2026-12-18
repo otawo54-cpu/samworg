@@ -24,11 +24,13 @@ app.use('/profile', profileRouter)
 app.use('/connection', connectionRouter)
 app.use('/user/', userRouter)
 
+const PORT = process.env.PORT || 7777;
+
 setup();
 async function setup() {
   await connectDatabase();
-  app.listen(7777, () => {
-    console.log('server is running on port 7777');
+  app.listen(PORT, () => {
+    console.log(`server is running on port ${PORT}`);
   });
 }
 

@@ -1,4 +1,7 @@
-const API = `http://${window.location.hostname}:7777`;
+// Backend orqali ochilsa (masalan Render yoki localhost:7777) API shu domenda.
+// Live Server'da (5500) ochilsa, backend 7777-portda bo'ladi.
+const API =
+  window.location.port === '5500' ? `http://${window.location.hostname}:7777` : '';
 
 const state = {
   user: null,
