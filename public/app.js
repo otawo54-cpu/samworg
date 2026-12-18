@@ -73,6 +73,19 @@ function avatarHtml(user, size = '') {
   return `<div class="avatar ${size}">${initial}${src}</div>`;
 }
 
+function setAvatar(node, user) {
+  if (!node) return;
+  node.innerHTML = '';
+  node.textContent = (user?.firstName || '?').charAt(0).toUpperCase() || '?';
+  if (user?.avatar) {
+    const img = new Image();
+    img.alt = '';
+    img.src = user.avatar;
+    img.onerror = () => img.remove();
+    node.appendChild(img);
+  }
+}
+
 function fullName(user) {
   return [user?.firstName, user?.lastName].filter(Boolean).join(' ');
 }
@@ -82,22 +95,24 @@ function fullName(user) {
 function showAuth() {
   el('auth-view').classList.remove('hidden');
   el('app-view').classList.add('hidden');
-  el('topbar-user').classList.add('hidden');
 }
 
 function showApp() {
   el('auth-view').classList.add('hidden');
   el('app-view').classList.remove('hidden');
-  el('topbar-user').classList.remove('hidden');
-  el('topbar-name').textContent = fullName(state.user);
+  el('side-name').textContent = fullName(state.user);
+  setAvatar(el('side-avatar'), state.user);
 }
 
 function switchAuthTab(name) {
-  document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.authTab === name);
-  });
   el('login-form').classList.toggle('hidden', name !== 'login');
   el('signup-form').classList.toggle('hidden', name !== 'signup');
+
+  const switchBtn = el('auth-switch-btn');
+  switchBtn.dataset.authTab = name === 'login' ? 'signup' : 'login';
+  switchBtn.textContent = name === 'login' ? "Ro'yxatdan o'tish" : 'Kirish';
+  el('auth-switch-text').textContent =
+    name === 'login' ? "Hisobingiz yo'qmi?" : 'Hisobingiz bormi?';
 }
 
 async function handleLogin(event) {
@@ -115,6 +130,7 @@ async function handleLogin(event) {
     showApp();
     fillProfileForm();
     renderProfile();
+    el('edit-card').classList.add('hidden');
     await loadAllData();
     toast('Xush kelibsiz!', 'success');
   } catch (error) {
@@ -168,11 +184,7 @@ function renderProfile() {
   const user = state.user;
   if (!user) return;
 
-  el('profile-avatar').outerHTML = avatarHtml(user, 'avatar-lg').replace(
-    'class="avatar avatar-lg"',
-    'class="avatar avatar-lg" id="profile-avatar"',
-  );
-
+  setAvatar(el('profile-avatar'), user);
   el('profile-name').textContent = fullName(user);
   el('profile-role').textContent = user.role || '';
   el('profile-about').textContent = user.about || '';
@@ -190,6 +202,14 @@ function renderProfile() {
   el('profile-skills').innerHTML = skills
     .map((skill) => `<span class="chip">${escapeHtml(skill)}</span>`)
     .join('');
+
+  updateProfileStats();
+}
+
+function updateProfileStats() {
+  const node = el('profile-stats');
+  if (!node) return;
+  node.textContent = `${state.connections.length} aloqa · ${state.incoming.length} kelgan so'rov · ${state.outgoing.length} yuborilgan so'rov`;
 }
 
 function fillProfileForm() {
@@ -233,7 +253,9 @@ async function handleProfileUpdate(event) {
     state.user = result.user || state.user;
     renderProfile();
     fillProfileForm();
-    el('topbar-name').textContent = fullName(state.user);
+    el('side-name').textContent = fullName(state.user);
+    setAvatar(el('side-avatar'), state.user);
+    el('edit-card').classList.add('hidden');
     await loadAllData();
     toast(result.message || 'Profil yangilandi', 'success');
   } catch (error) {
@@ -266,14 +288,14 @@ function renderUsers() {
   const container = el('users-list');
 
   if (!state.users.length) {
-    container.innerHTML = emptyHtml("Foydalanuvchilar topilmadi.");
+    container.innerHTML = emptyHtml('Foydalanuvchilar topilmadi.');
     return;
   }
 
   container.innerHTML = state.users
     .map((user) => {
       const status = connectionStatus(user._id);
-      let action = `<button class="btn btn-primary btn-sm" data-follow="${escapeHtml(user._id)}">Follow so'rovi</button>`;
+      let action = `<button class="btn btn-primary btn-sm" data-follow="${escapeHtml(user._id)}">Follow</button>`;
       if (status === 'connected') {
         action = `<button class="btn btn-ghost btn-sm" disabled>Aloqada</button>`;
       } else if (status === 'outgoing') {
@@ -299,7 +321,7 @@ function renderUsers() {
           </div>
           <p>${escapeHtml(user.about || '')}</p>
           <div class="chips">${chips}</div>
-          ${action}
+          <div class="user-card-actions">${action}</div>
         </article>
       `;
     })
@@ -311,6 +333,7 @@ async function loadRequests() {
   state.incoming = result.incoming || [];
   state.outgoing = result.outgoing || [];
   renderRequests();
+  updateProfileStats();
 }
 
 function requestItemHtml(item, actionsHtml) {
@@ -368,6 +391,7 @@ async function loadConnections() {
   const result = await api('/user/me/connections');
   state.connections = result.connections || [];
   renderConnections();
+  updateProfileStats();
 }
 
 function renderConnections() {
@@ -404,6 +428,7 @@ async function loadAllData() {
   }
   // Holatlar o'zgargach foydalanuvchilar ro'yxatini qayta chizamiz
   renderUsers();
+  updateProfileStats();
 }
 
 async function handleFollow(userId) {
@@ -463,6 +488,19 @@ async function init() {
   el('logout-btn').addEventListener('click', handleLogout);
   el('profile-form').addEventListener('submit', handleProfileUpdate);
 
+  el('edit-profile-btn').addEventListener('click', () => {
+    el('edit-card').classList.toggle('hidden');
+    if (!el('edit-card').classList.contains('hidden')) {
+      fillProfileForm();
+      el('edit-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+
+  el('cancel-edit-btn').addEventListener('click', () => {
+    fillProfileForm();
+    el('edit-card').classList.add('hidden');
+  });
+
   el('user-search-btn').addEventListener('click', async () => {
     try {
       await loadUsers();
@@ -493,7 +531,6 @@ async function init() {
     await loadAllData();
   } catch (error) {
     if (error.status !== 401) {
-      // Backend o'chiq bo'lsa ham kirish formasi ko'rinadi
       console.warn(error.message);
     }
     showAuth();

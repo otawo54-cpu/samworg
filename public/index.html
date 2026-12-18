@@ -3,186 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gurung — dasturchilar tarmog'i</title>
+  <title>Gurung</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">Gurung</div>
-    <div id="topbar-user" class="topbar-user hidden">
-      <span id="topbar-name"></span>
-      <button id="logout-btn" class="btn btn-ghost" type="button">Chiqish</button>
-    </div>
-  </header>
+  <!-- Auth -->
+  <section id="auth-view" class="auth-page hidden">
+    <div class="auth-card">
+      <div class="logo logo-lg">Gurung</div>
+      <p class="auth-sub">Dasturchilar uchun tarmoq</p>
 
-  <main class="container">
-    <!-- Auth -->
-    <section id="auth-view" class="view hidden">
-      <div class="card auth-card">
-        <h1 class="auth-title">Dasturchilar uchun tarmoq</h1>
-        <div class="tabs">
-          <button class="tab active" data-auth-tab="login" type="button">Kirish</button>
-          <button class="tab" data-auth-tab="signup" type="button">Ro'yxatdan o'tish</button>
+      <form id="login-form" class="form">
+        <input name="email" type="email" required autocomplete="email" placeholder="Email">
+        <input name="password" type="password" required autocomplete="current-password" placeholder="Parol">
+        <button class="btn btn-primary btn-block" type="submit">Kirish</button>
+      </form>
+
+      <form id="signup-form" class="form hidden">
+        <div class="row">
+          <input name="firstName" type="text" required minlength="3" maxlength="20" placeholder="Ism">
+          <input name="lastName" type="text" required minlength="3" maxlength="20" placeholder="Familiya">
         </div>
+        <input name="email" type="email" required autocomplete="email" placeholder="Email">
+        <input name="phoneNumber" type="tel" required autocomplete="tel" placeholder="Telefon raqam">
+        <select name="gender" required>
+          <option value="">Jinsni tanlang</option>
+          <option value="male">Erkak</option>
+          <option value="female">Ayol</option>
+        </select>
+        <input name="password" type="password" required autocomplete="new-password" placeholder="Parol (katta, kichik harf, raqam, belgi)">
+        <p class="hint">Parol kamida 8 belgi: katta va kichik harf, raqam va maxsus belgi bo'lsin.</p>
+        <button class="btn btn-primary btn-block" type="submit">Ro'yxatdan o'tish</button>
+      </form>
 
-        <form id="login-form" class="form">
-          <label class="field">
-            <span>Email</span>
-            <input name="email" type="email" required autocomplete="email" placeholder="siz@example.com">
-          </label>
-          <label class="field">
-            <span>Parol</span>
-            <input name="password" type="password" required autocomplete="current-password" placeholder="Parolingiz">
-          </label>
-          <button class="btn btn-primary" type="submit">Kirish</button>
-        </form>
-
-        <form id="signup-form" class="form hidden">
-          <div class="row">
-            <label class="field">
-              <span>Ism</span>
-              <input name="firstName" type="text" required minlength="3" maxlength="20" placeholder="Kamida 3 harf">
-            </label>
-            <label class="field">
-              <span>Familiya</span>
-              <input name="lastName" type="text" required minlength="3" maxlength="20" placeholder="Kamida 3 harf">
-            </label>
-          </div>
-          <label class="field">
-            <span>Email</span>
-            <input name="email" type="email" required autocomplete="email" placeholder="siz@example.com">
-          </label>
-          <label class="field">
-            <span>Telefon raqam</span>
-            <input name="phoneNumber" type="tel" required autocomplete="tel" placeholder="+998 90 123 45 67">
-          </label>
-          <div class="row">
-            <label class="field">
-              <span>Jins</span>
-              <select name="gender" required>
-                <option value="">Tanlang</option>
-                <option value="male">Erkak</option>
-                <option value="female">Ayol</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Parol</span>
-              <input name="password" type="password" required autocomplete="new-password" placeholder="Katta, kichik harf, raqam, belgi">
-            </label>
-          </div>
-          <p class="hint">Parol kamida 8 belgi: katta va kichik harf, raqam va maxsus belgi bo'lsin.</p>
-          <button class="btn btn-primary" type="submit">Ro'yxatdan o'tish</button>
-        </form>
+      <div class="auth-switch">
+        <span id="auth-switch-text">Hisobingiz yo'qmi?</span>
+        <button id="auth-switch-btn" class="link-btn" type="button" data-auth-tab="signup">Ro'yxatdan o'tish</button>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- App -->
-    <section id="app-view" class="view hidden">
-      <nav class="tabs app-tabs">
-        <button class="tab active" data-tab="profile" type="button">Profil</button>
-        <button class="tab" data-tab="users" type="button">Foydalanuvchilar</button>
-        <button class="tab" data-tab="requests" type="button">
-          So'rovlar <span id="requests-badge" class="badge hidden"></span>
+  <!-- App -->
+  <div id="app-view" class="app hidden">
+    <aside class="sidebar">
+      <div class="logo sidebar-logo">Gurung</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-tab="profile" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-7 2-7 4.5V20h14v-1.5C19 16 16 14 12 14Z"/></svg>
+          <span>Profil</span>
         </button>
-        <button class="tab" data-tab="connections" type="button">Aloqalar</button>
+        <button class="nav-item" data-tab="users" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
+          <span>Qidiruv</span>
+        </button>
+        <button class="nav-item" data-tab="requests" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8ZM10 20a2 2 0 0 0 4 0"/></svg>
+          <span>Bildirishnomalar <span id="requests-badge" class="badge hidden"></span></span>
+        </button>
+        <button class="nav-item" data-tab="connections" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-2.5 2.7-4 6-4s6 1.5 6 4M10 15.2c1.1-.8 2.5-1.2 4-1.2 3.3 0 6 1.5 6 4"/></svg>
+          <span>Aloqalar</span>
+        </button>
       </nav>
+      <div class="side-footer">
+        <div class="side-user">
+          <div id="side-avatar" class="avatar"></div>
+          <span id="side-name" class="side-name"></span>
+        </div>
+        <button id="logout-btn" class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+          <span>Chiqish</span>
+        </button>
+      </div>
+    </aside>
 
+    <main class="content">
       <!-- Profile -->
       <div id="tab-profile" class="tab-panel">
-        <div class="card profile-card">
+        <div class="card profile-header">
           <div id="profile-avatar" class="avatar avatar-lg"></div>
-          <div class="profile-info">
-            <h2 id="profile-name">—</h2>
+          <div class="profile-main">
+            <div class="profile-top">
+              <h2 id="profile-name">—</h2>
+              <button id="edit-profile-btn" class="btn btn-ghost btn-sm" type="button">Profilni tahrirlash</button>
+            </div>
+            <p id="profile-stats" class="profile-stats"></p>
             <p id="profile-role" class="muted"></p>
-            <p id="profile-about"></p>
+            <p id="profile-about" class="profile-about"></p>
             <ul id="profile-meta" class="meta-list"></ul>
             <div id="profile-skills" class="chips"></div>
           </div>
         </div>
 
-        <div class="card">
+        <div id="edit-card" class="card hidden">
           <h3>Profilni tahrirlash</h3>
           <form id="profile-form" class="form">
             <div class="row">
-              <label class="field">
-                <span>Ism</span>
-                <input name="firstName" type="text" required minlength="3" maxlength="20">
-              </label>
-              <label class="field">
-                <span>Familiya</span>
-                <input name="lastName" type="text" required minlength="3" maxlength="20">
-              </label>
+              <input name="firstName" type="text" required minlength="3" maxlength="20" placeholder="Ism">
+              <input name="lastName" type="text" required minlength="3" maxlength="20" placeholder="Familiya">
             </div>
             <div class="row">
-              <label class="field">
-                <span>Telefon raqam</span>
-                <input name="phoneNumber" type="tel" required>
-              </label>
-              <label class="field">
-                <span>Yosh</span>
-                <input name="age" type="number" min="13" placeholder="13+">
-              </label>
+              <input name="phoneNumber" type="tel" required placeholder="Telefon raqam">
+              <input name="age" type="number" min="13" placeholder="Yosh">
             </div>
             <div class="row">
-              <label class="field">
-                <span>Jins</span>
-                <select name="gender" required>
-                  <option value="male">Erkak</option>
-                  <option value="female">Ayol</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Avatar URL</span>
-                <input name="avatar" type="url" placeholder="https://...">
-              </label>
+              <select name="gender" required>
+                <option value="male">Erkak</option>
+                <option value="female">Ayol</option>
+              </select>
+              <input name="avatar" type="url" placeholder="Avatar URL">
             </div>
-            <label class="field">
-              <span>O'zingiz haqingizda</span>
-              <textarea name="about" rows="3"></textarea>
-            </label>
-            <label class="field">
-              <span>Ko'nikmalar (vergul bilan)</span>
-              <input name="skills" type="text" placeholder="JavaScript, Node.js, MongoDB">
-            </label>
-            <button class="btn btn-primary" type="submit">Saqlash</button>
+            <textarea name="about" rows="3" placeholder="O'zingiz haqingizda"></textarea>
+            <input name="skills" type="text" placeholder="Ko'nikmalar (vergul bilan)">
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Saqlash</button>
+              <button id="cancel-edit-btn" class="btn btn-ghost" type="button">Bekor qilish</button>
+            </div>
           </form>
         </div>
       </div>
 
       <!-- Users -->
       <div id="tab-users" class="tab-panel hidden">
-        <div class="card">
-          <div class="toolbar">
-            <input id="user-search" type="search" placeholder="Ism, familiya yoki ko'nikma bo'yicha qidirish">
-            <button id="user-search-btn" class="btn btn-primary" type="button">Qidirish</button>
-          </div>
-          <div id="users-list" class="card-grid"></div>
+        <h2 class="panel-title">Qidiruv</h2>
+        <div class="search-box">
+          <input id="user-search" type="search" placeholder="Ism, familiya yoki ko'nikma bo'yicha qidirish">
+          <button id="user-search-btn" class="btn btn-primary btn-sm" type="button">Qidirish</button>
         </div>
+        <div id="users-list" class="card-grid"></div>
       </div>
 
       <!-- Requests -->
       <div id="tab-requests" class="tab-panel hidden">
-        <div class="two-col">
-          <div class="card">
-            <h3>Kelgan so'rovlar</h3>
-            <div id="incoming-list" class="list"></div>
-          </div>
-          <div class="card">
-            <h3>Yuborilgan so'rovlar</h3>
-            <div id="outgoing-list" class="list"></div>
-          </div>
+        <h2 class="panel-title">Bildirishnomalar</h2>
+        <div class="card">
+          <h3>Kelgan so'rovlar</h3>
+          <div id="incoming-list" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Yuborilgan so'rovlar</h3>
+          <div id="outgoing-list" class="list"></div>
         </div>
       </div>
 
       <!-- Connections -->
       <div id="tab-connections" class="tab-panel hidden">
-        <div class="card">
-          <h3>Aloqalarim</h3>
-          <div id="connections-list" class="card-grid"></div>
-        </div>
+        <h2 class="panel-title">Aloqalar</h2>
+        <div id="connections-list" class="card-grid"></div>
       </div>
-    </section>
-  </main>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-icon active" data-tab="profile" type="button" aria-label="Profil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-7 2-7 4.5V20h14v-1.5C19 16 16 14 12 14Z"/></svg>
+      </button>
+      <button class="nav-icon" data-tab="users" type="button" aria-label="Qidiruv">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
+      </button>
+      <button class="nav-icon" data-tab="requests" type="button" aria-label="Bildirishnomalar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8ZM10 20a2 2 0 0 0 4 0"/></svg>
+      </button>
+      <button class="nav-icon" data-tab="connections" type="button" aria-label="Aloqalar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-2.5 2.7-4 6-4s6 1.5 6 4M10 15.2c1.1-.8 2.5-1.2 4-1.2 3.3 0 6 1.5 6 4"/></svg>
+      </button>
+    </nav>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <script src="./app.js"></script>
